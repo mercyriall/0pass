@@ -19,6 +19,8 @@ Choose a unique master password of at least 16 characters. Keep an offline recov
 
 Push a stable tag such as `v0.1.0` to publish a GitHub release. GitHub Actions embeds the tag and repository in each binary. After the first release, run `sh install.sh OWNER/0pass` or `.\install.ps1 OWNER/0pass` from this checkout.
 
+On `main`, review `git status` before running `./release.sh v0.1.1 "Improve navigation"`. The script stages all changes, commits them if needed, and pushes the branch and tag together. Omit the message to use `Release v0.1.1`.
+
 Release builds check the public repository's latest stable release in the background when the vault opens. Press `u` when an update appears, then `y` to exit and install it, or `Esc` to skip it. The download must match the release asset's size and SHA-256 digest.
 
 Use `0pass version` to see the installed version or `0pass update` to check manually. Set `ZEROPASS_NO_UPDATE_CHECK=1` to skip background checks. Local development builds report `dev` and do not check for updates.
