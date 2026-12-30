@@ -1,0 +1,38 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CGO_ENABLED: '0'
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo 'Expected a release tag like v1.2.3' >&2
+            exit 1
+          fi
+          export RELEASE_LDFLAGS="-X main.version=$GITHUB_REF_NAME -X main.releaseRepo=$GITHUB_REPOSITORY"
+          mkdir dist
+          for os in linux windows; do
+            ext=""
+            if [ "$os" = windows ]; then ext=.exe; fi
+            for arch in amd64 arm64; do
+              GOOS=$os GOARCH=$arch go build -trimpath -ldflags "$RELEASE_LDFLAGS" -o "dist/0pass-$os-$arch$ext" .
+            done
+          done
+          for arch in amd64 arm64; do
+            sh build-mac.sh "$arch" "dist/0pass-darwin-$arch"
+          done
+          cd dist
+          shasum -a 256 0pass-* > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes 0pass-* SHA256SUMS

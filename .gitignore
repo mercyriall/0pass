@@ -1,0 +1,31 @@
+# Build artifacts
+/0pass
+/0pass.exe
+/0pass.exe.old
+/dist/
+/internal/touchid/libtouch.a
+*.test
+*.test.exe
+/coverage.out
+/coverage.html
+
+# Local vault, enrollment files and secrets
+.0pass*
+vault.json
+vault.json.*
+*.age
+*.key
+*.pem
+.env
+.env.*
+!.env.example
+.aws/
+
+# Local tools and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+.codex/
+.agents/
+AGENTS.md
